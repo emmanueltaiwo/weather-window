@@ -26,7 +26,7 @@ try {
   await p.route('https://api.open-meteo.com/**', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },
-      json: sample(2),
+      json: sample(2, new URL(route.request().url()).searchParams.get('timezone')),
     }),
   )
   const received = []
@@ -74,6 +74,22 @@ try {
   await p.keyboard.press('[')
   await shown('Makoko')
   await painted('/makoko.webp')
+  await p.setViewportSize({ width: 430, height: 932 })
+  await p.waitForFunction(() => document.querySelector('#view').width < 430)
+  await p.keyboard.press(']')
+  await shown('Oshodi')
+  await p.keyboard.press(']')
+  await shown('Tarkwa Bay')
+  await painted('/tarkwa.small.webp')
+  await p.keyboard.press('2')
+  await shown('Tokyo')
+  await painted('/tokyo.small.webp')
+  assert.deepEqual(requested.filter((file) => /^(tarkwa|tokyo)/.test(file)).sort(), [
+    'tarkwa-lights.small.webp',
+    'tarkwa.small.webp',
+    'tokyo-lights.small.webp',
+    'tokyo.small.webp',
+  ])
   assert.deepEqual(errors, [])
   console.log('The compact scene shows live weather immediately and late downloads stay in their own view.')
 } finally {

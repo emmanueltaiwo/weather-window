@@ -62,8 +62,11 @@ for (const name of assets.keys()) {
     continue
   }
   const frame = name === 'room.webp'
+  // The full-height palm in the beach view uses a narrower crop on phones.
+  // Give it enough vertical detail to avoid fetching two full-size files.
+  const width = frame ? 768 : name.startsWith('tarkwa') ? 708 : 606
   await sharp('dist/' + name)
-    .resize(frame ? 768 : 606, frame ? 512 : 404)
+    .resize(width, (width * 2) / 3)
     .webp({ quality: frame ? 81 : 69, alphaQuality: 83, effort: 4 })
     .toFile('dist/' + name.replace('.webp', '.small.webp'))
 }
