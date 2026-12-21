@@ -20,15 +20,15 @@ let metal: HTMLImageElement | undefined
 export const material = () => metal
 export type Textures = { day: HTMLImageElement; night: HTMLImageElement; refine?: () => Promise<Textures> }
 const cache = new Map<string, Promise<Textures>>()
-const hosted = import.meta.env.PROD && /^https?:/.test(textureUrl('lagos'))
+export const hosted = import.meta.env.PROD && /^https?:/.test(textureUrl('lagos'))
 
 async function background(id: string, small: boolean): Promise<Textures> {
-  const priority = small ? 'high' : 'auto'
+  const priority = small ? 'high' : hosted ? 'low' : 'auto'
   const [day, night] = await Promise.all([
     loadImage(id, small, priority),
     loadImage(id + '-lights', small, priority),
     !small && id === 'mushin' && !metal
-      ? loadImage('enamel')
+      ? loadImage('enamel', false, priority)
           .then((v) => {
             metal = v
           })

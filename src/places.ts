@@ -39,6 +39,7 @@ export class Places {
           const image = new Image()
           image.alt = ''
           image.draggable = false
+          image.fetchPriority = 'low'
           image.src = textureUrl(id + '-thumb')
           const title = document.createElement('strong')
           title.textContent = name

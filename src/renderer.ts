@@ -47,6 +47,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
   let gl: ReturnType<typeof createGL> | undefined
   let fallback: CanvasView | undefined
   let lastImages: Textures | undefined
+  let upgrading: Textures | undefined
   function useCanvas() {
     if (fallback) return
     gl = undefined
@@ -100,16 +101,7 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       gl?.upload('daylight', photos.day, true)
       gl?.upload('lamplight', photos.night, true)
       lastAngle = -1
-      // A late download must never overwrite a newer selection. Upgrading
-      // keeps the pane, droplet paths and play clock intact.
-      photos
-        .refine?.()
-        .then((full) => {
-          if (lastImages === photos) this.use(full, true)
-        })
-        .catch(() => {
-          /* The first background remains fully interactive. */
-        })
+      upgrading = undefined
     },
     draw(frame: Frame) {
       const { city, weather: w, time, eye, flash, fog } = frame
@@ -121,6 +113,20 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       // canopy cross the frame edge even in a tall, narrow window.
       const minWidth = shore === 4 ? 0 : 0.732
       const scaleX = Math.min(0.989, Math.max(minWidth, aspect / 1.545))
+      // Only fetch more detail when the visible crop needs more pixels.
+      // Recheck after resizing without interrupting the animation or droplets.
+      const photos = lastImages
+      if (photos?.refine && photos !== upgrading && canvas.width > photos.day.naturalWidth * scaleX) {
+        upgrading = photos
+        photos
+          .refine()
+          .then((full) => {
+            if (lastImages === photos) this.use(full, true)
+          })
+          .catch(() => {
+            /* The compact background remains usable. */
+          })
+      }
       water.resize(aspect)
       const wet = water.active || w.rain > 0.025
       if (wet || fog > 0) {

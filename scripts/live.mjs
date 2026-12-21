@@ -41,12 +41,14 @@ try {
       },
       { timeout: hosted ? 60000 : 12500 },
     )
-    if (i === 2) await p.goto(entry + hash)
-    else if (city === 0) {
-      await p.locator('#choose-view').tap()
-      await p.locator('#gallery button').nth(area).tap()
-    } else await p.locator('#cities button').nth(city).tap()
-    const res = await requested
+    async function select() {
+      if (i === 2) await p.goto(entry + hash, { waitUntil: 'domcontentloaded' })
+      else if (city === 0) {
+        await p.locator('#choose-view').tap()
+        await p.locator('#gallery button').nth(area).tap()
+      } else await p.locator('#cities button').nth(city).tap()
+    }
+    const [res] = await Promise.all([requested, select()])
     const data = await res.json()
     const w = parseForecast(city, data, new Date(), area)
     await p.waitForFunction(

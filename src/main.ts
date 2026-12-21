@@ -1,6 +1,6 @@
 import './style.css'
 import { decorate, Steam } from './ambience'
-import { cityImages, loadImage } from './assets'
+import { cityImages, hosted, loadImage } from './assets'
 import { Places, closeOnBackdrop, rememberView } from './places'
 import { wireReport, updateReport } from './report'
 import {
@@ -40,7 +40,7 @@ const session = new Session(),
 const ruler = new Ruler($('#ruler')),
   blind = new Blind($('#shade')),
   steam = new Steam($('#steam'))
-const roomPhoto = loadImage('room')
+const roomPhoto = hosted ? loadImage('room', true, 'high').catch(() => loadImage('room')) : loadImage('room')
 const entry = viewFromHash(location.hash)
 if (entry) session.choose(entry.city, entry.area)
 const preview = new URLSearchParams(location.search).get('mode') === 'play'
@@ -48,8 +48,9 @@ const report = wireReport(session)
 const initial = cityImages(session.city, session.area)
 decorate()
 const view = createRenderer(canvas)
-const room = new Room($('#wood'), await roomPhoto)
-view.use(await initial)
+const [wood, scene] = await Promise.all([roomPhoto, initial])
+const room = new Room($('#wood'), wood)
+view.use(scene)
 view.air.onThunder = () => sound.play?.thunder()
 view.actors.onKick = (v) => sound.play?.kick(v)
 
@@ -533,4 +534,4 @@ function tick(now: number) {
 }
 document.body.dataset.ready = 'true'
 requestAnimationFrame(tick)
-for (const i of [1, 2, 3]) void cityImages(i).catch(() => {})
+if (!hosted) for (const i of [1, 2, 3]) void cityImages(i).catch(() => {})

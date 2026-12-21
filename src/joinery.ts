@@ -1,3 +1,4 @@
+import { loadImage } from './assets'
 import { fitCanvas, newCanvas } from './renderer'
 import { clamp, phase } from './weather'
 
@@ -5,22 +6,36 @@ import { clamp, phase } from './weather'
 // This lets the opening grow taller on narrow phones with unchanged hardware.
 export class Room {
   wood = newCanvas()
+  private upgrading = false
   constructor(
     private readonly frame: HTMLCanvasElement,
-    private readonly base: HTMLImageElement,
+    private base: HTMLImageElement,
   ) {}
   resize() {
     if (!fitCanvas(this.frame, 1, 2800000) && this.wood.width > 1) return
     const w = this.frame.width,
       h = this.frame.height
+    if (w > this.base.naturalWidth && this.base.naturalWidth < 1536 && !this.upgrading) {
+      this.upgrading = true
+      loadImage('room', false, 'low')
+        .then((base) => {
+          this.base = base
+          this.wood.width = 1
+          this.resize()
+        })
+        .catch(() => {
+          this.upgrading = false
+        })
+    }
     this.wood.width = w
     this.wood.height = h
     const ctx = this.wood.getContext('2d')!
-    const s = w / 1536,
+    const source = this.base.naturalWidth / 1536,
+      s = w / 1536,
       top = Math.ceil(266 * s),
       bottom = Math.round(534 * s)
-    ctx.drawImage(this.base, 0, 0, 1536, 266, 0, 0, w, top)
-    ctx.drawImage(this.base, 0, 490, 1536, 534, 0, h - bottom, w, bottom)
+    ctx.drawImage(this.base, 0, 0, this.base.naturalWidth, 266 * source, 0, 0, w, top)
+    ctx.drawImage(this.base, 0, 490 * source, this.base.naturalWidth, 534 * source, 0, h - bottom, w, bottom)
     const count = Math.ceil((h - bottom - top) / (365 * s)) | 1
     for (let i = 0; i < count; i++) {
       const start = top + Math.round(((h - bottom - top) * i) / count)
@@ -28,7 +43,7 @@ export class Room {
       ctx.save()
       ctx.translate(0, start + (i % 2 ? length : 0))
       ctx.scale(1, i % 2 ? -1 : 1)
-      ctx.drawImage(this.base, 0, 266, 1536, 224, 0, 0, w, length)
+      ctx.drawImage(this.base, 0, 266 * source, this.base.naturalWidth, 224 * source, 0, 0, w, length)
       ctx.restore()
     }
     this.paintKey = ''

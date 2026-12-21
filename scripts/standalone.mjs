@@ -52,10 +52,19 @@ await writeFile('dist/WeatherWindow.html', bundled)
 // The hosted app starts with small, transparent backgrounds. Create these
 // after inlining so the portable file contains only the full-size artwork.
 for (const name of assets.keys()) {
-  if (!name.endsWith('.webp') || /(-thumb|room|enamel)\.webp$/.test(name)) continue
+  if (!name.endsWith('.webp') || name === 'enamel.webp') continue
+  if (name.endsWith('-thumb.webp')) {
+    const thumb = await sharp('dist/' + name)
+      .resize(312, 208)
+      .webp({ quality: 76 })
+      .toBuffer()
+    await writeFile('dist/' + name, thumb)
+    continue
+  }
+  const frame = name === 'room.webp'
   await sharp('dist/' + name)
-    .resize(606, 404)
-    .webp({ quality: 69, alphaQuality: 83, effort: 4 })
+    .resize(frame ? 768 : 606, frame ? 512 : 404)
+    .webp({ quality: frame ? 81 : 69, alphaQuality: 83, effort: 4 })
     .toFile('dist/' + name.replace('.webp', '.small.webp'))
 }
 const site = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined

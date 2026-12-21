@@ -8,7 +8,7 @@ import { sample } from '../tests/fixtures.mjs'
 const b = await browser()
 const release = Promise.withResolvers()
 try {
-  const p = await b.newPage({ viewport: { width: 800, height: 800 }, reducedMotion: 'reduce' })
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const errors = []
   p.on('pageerror', (error) => errors.push(error.message))
   await p.addInitScript(() => {
@@ -30,9 +30,11 @@ try {
     }),
   )
   const received = []
+  const requested = []
   await p.route('https://window.invalid/**', async (route) => {
     const name = new URL(route.request().url()).pathname.slice(1)
     if (!/^[\w.-]*$/.test(name)) return route.abort()
+    if (name.endsWith('.webp')) requested.push(name)
     if (/^makoko(-lights)?\.webp$/.test(name)) {
       await release.promise
       received.push(name)
@@ -52,6 +54,12 @@ try {
   await p.goto('https://window.invalid/#makoko', { waitUntil: 'domcontentloaded' })
   await shown('Makoko')
   await painted('/makoko.small.webp')
+  assert.deepEqual(requested.sort(), ['makoko-lights.small.webp', 'makoko.small.webp', 'room.small.webp'])
+  const highRes = ['makoko', 'makoko-lights', 'room'].map((name) =>
+    p.waitForRequest('**/' + name + '.webp', { timeout: 6000 }),
+  )
+  await p.setViewportSize({ width: 1280, height: 900 })
+  await Promise.all(highRes)
   assert.equal(received.length, 0)
   await p.keyboard.press(']')
   await shown('Oshodi')
