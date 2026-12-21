@@ -39,7 +39,7 @@ try {
           Number(u.searchParams.get('longitude')) === place.lon
         )
       },
-      { timeout: 12500 },
+      { timeout: hosted ? 60000 : 12500 },
     )
     if (i === 2) await p.goto(entry + hash)
     else if (city === 0) {

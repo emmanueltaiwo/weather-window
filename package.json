@@ -12,7 +12,7 @@
     "art": "node art/encode.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:live": "node --experimental-strip-types scripts/live.mjs",
-    "test:ui": "node scripts/smoke.mjs && node --experimental-strip-types scripts/motion.mjs",
+    "test:ui": "node scripts/smoke.mjs && node --experimental-strip-types scripts/motion.mjs && node --experimental-strip-types scripts/loading.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

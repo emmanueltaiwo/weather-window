@@ -5,6 +5,7 @@ import { Places, closeOnBackdrop, rememberView } from './places'
 import { wireReport, updateReport } from './report'
 import {
   cities,
+  locationAt,
   viewFromHash,
   condition,
   displayClock,
@@ -269,12 +270,16 @@ function showSelection() {
 let former = phase(session.current)
 async function selectCity(i: number, area = session.area) {
   const token = ++selection
+  quiet()
   selected = i
   showSelection()
   if (i === session.city && area === session.area && !blind.active) {
     sound.play?.click(0.53)
     return
   }
+  const opening = window.setTimeout(() => {
+    if (token === selection) toast('Opening ' + locationAt(i, area).name + '…', 20)
+  }, 450)
   try {
     const photos = await cityImages(i, area)
     if (token !== selection) return
@@ -300,6 +305,8 @@ async function selectCity(i: number, area = session.area) {
     selected = session.city
     showSelection()
     toast('Couldn’t load this view. Try again.')
+  } finally {
+    window.clearTimeout(opening)
   }
 }
 cities.forEach((c, i) => {

@@ -1,15 +1,12 @@
-# The Weather Window
+# [The Weather Window](https://weather.emmanueltaiwo.dev/)
 
-See live weather through an animated window in six Lagos neighborhoods, London, New York and Tokyo. Drag sideways to change the time, pull down for rain, or tap the mug to draw on fogged glass.
+See live weather in six Lagos neighborhoods, London, New York and Tokyo.
 
-[Open The Weather Window](https://weather.emmanueltaiwo.dev/)
+Drag sideways to change the time, pull down for rain, or tap the mug to draw on fogged glass.
 
 [![Sunset over the Lekki–Ikoyi Link Bridge](public/cover.png)](https://weather.emmanueltaiwo.dev/)
 
-## Run locally
-
-With Node.js 24 installed, run
-
+## Run locally with Node.js 24
 ```sh
 npm ci
 npm run dev

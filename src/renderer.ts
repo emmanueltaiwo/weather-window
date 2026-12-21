@@ -100,6 +100,16 @@ export function createRenderer(canvas: HTMLCanvasElement) {
       gl?.upload('daylight', photos.day, true)
       gl?.upload('lamplight', photos.night, true)
       lastAngle = -1
+      // A late download must never overwrite a newer selection. Upgrading
+      // keeps the pane, droplet paths and play clock intact.
+      photos
+        .refine?.()
+        .then((full) => {
+          if (lastImages === photos) this.use(full, true)
+        })
+        .catch(() => {
+          /* The first background remains fully interactive. */
+        })
     },
     draw(frame: Frame) {
       const { city, weather: w, time, eye, flash, fog } = frame

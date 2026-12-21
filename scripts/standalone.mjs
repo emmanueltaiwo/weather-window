@@ -1,5 +1,6 @@
 // Keep the hosted build cacheable while making a fully local, single-file edition.
 import { readFile, readdir, writeFile } from 'node:fs/promises'
+import sharp from 'sharp'
 
 const modules = ['@fontsource-variable/inter']
 const licenses = (
@@ -47,6 +48,16 @@ const bundled = html
   )
 if (/\b(?:src|href)="\.\//.test(bundled)) throw Error('A local resource is missing from the standalone build')
 await writeFile('dist/WeatherWindow.html', bundled)
+
+// The hosted app starts with small, transparent backgrounds. Create these
+// after inlining so the portable file contains only the full-size artwork.
+for (const name of assets.keys()) {
+  if (!name.endsWith('.webp') || /(-thumb|room|enamel)\.webp$/.test(name)) continue
+  await sharp('dist/' + name)
+    .resize(606, 404)
+    .webp({ quality: 69, alphaQuality: 83, effort: 4 })
+    .toFile('dist/' + name.replace('.webp', '.small.webp'))
+}
 const site = process.env.SITE_URL ? new URL(process.env.SITE_URL) : undefined
 const cover = site ? new URL('cover.png', site).href : './cover.png'
 const alt = 'Sunset from a wooden window overlooking the Lekki–Ikoyi Link Bridge in Lagos.'
