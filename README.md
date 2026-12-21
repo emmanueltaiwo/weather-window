@@ -1,6 +1,6 @@
 # The Weather Window
 
-A window into Lagos, London, New York and Tokyo by [Emmanuel Taiwo](https://x.com/emmanueltaiwo). Start with the weather outside, then drag the glass to see sunset, summon a storm or write in the mist.
+A window into Lagos, London, New York and Tokyo. Start with the weather outside, then drag the glass to see sunset, summon a storm or write in the mist.
 
 [Open The Weather Window](https://weather.emmanueltaiwo.dev/) · [Download the standalone app](https://weather.emmanueltaiwo.dev/WeatherWindow.html) · [Try the simulator](https://weather.emmanueltaiwo.dev/?mode=play)
 
@@ -79,7 +79,7 @@ The hosted build starts at `dist/index.html` and uses relative URLs. Set `SITE_U
 - `src/motion/` draws articulated characters, a choreographed match, vehicles, watercraft and aircraft. Screen-space masks keep them behind pillars and railings.
 - `src/glsl/` renders volumetric clouds, sunlight, animated water, weather and the glass. `src/canvas.ts` provides a simpler 2D path when WebGL 2 is unavailable.
 - `src/water.ts` merges droplets and tracks paths on the pane. `src/sound.ts` synthesizes the soundscape with Web Audio.
-- [Artwork notes](art/credits.md) include the original PNGs, prompts and coordinate sources. Run `npm run art` to regenerate the compressed textures. A scene name such as `npm run art -- mushin` limits the export.
+- The [original PNGs](art/originals/) are included. Run `npm run art` to regenerate the compressed textures. A scene name such as `npm run art -- mushin` limits the export.
 
 ## Record a demo
 
@@ -90,7 +90,3 @@ node scripts/record.mjs moving-tour
 node scripts/record.mjs feature
 node scripts/record.mjs live
 ```
-
-## Credits
-
-The project uses the [MIT license](LICENSE). Inter is distributed under the SIL Open Font License in [THIRD-PARTY.txt](THIRD-PARTY.txt). Weather estimates are provided by [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Values are rounded, converted to the selected units and interpreted visually. The free endpoint has [non-commercial use terms and call limits](https://open-meteo.com/en/terms). Check those terms for your deployment.
