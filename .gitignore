@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.lab/
+release/
+.vercel/
+.DS_Store
+.env
+.env.*
+*.log

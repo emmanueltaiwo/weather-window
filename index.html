@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#e2d6bc" />
+    <meta
+      name="description"
+      content="Six views of Lagos, plus Tokyo, London and New York. Move the sun, pull down a storm or write in the mist."
+    />
+    <meta name="author" content="Emmanuel Taiwo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@emmanueltaiwo" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:title" content="The Weather Window" />
+    <meta
+      name="twitter:description"
+      content="See live weather in six parts of Lagos. Drag through sunset, pull down a storm and draw on the glass."
+    />
+    <meta property="og:title" content="The Weather Window" />
+    <meta property="og:description" content="Drag through sunset. Pull down a storm. Draw on the glass." />
+    <link rel="icon" href="./src/mark.svg" type="image/svg+xml" />
+    <title>The Weather Window · Emmanuel Taiwo</title>
+  </head>
+  <body>
+    <main id="room">
+      <div id="wall" aria-hidden="true">
+        <div class="sun-pool"></div>
+        <div class="shadows"></div>
+        <div class="evening"></div>
+        <div class="squall"></div>
+        <div class="afterdark"></div>
+        <div class="motes"></div>
+        <div class="flash"></div>
+      </div>
+      <section class="piece" aria-label="The Weather Window">
+        <div id="window">
+          <div class="shadow" aria-hidden="true"></div>
+          <div
+            id="glass"
+            aria-label="Weather window. Use left and right for time, down for rain, up to clear, F to draw in fog."
+            role="group"
+            tabindex="0"
+          >
+            <canvas id="view" aria-hidden="true"></canvas>
+            <div class="inner-shadow"></div>
+            <div class="reading" aria-hidden="true">
+              <div id="temp">–°</div>
+              <div class="description">
+                <svg class="wx-icon" viewBox="0 0 28 24"></svg><span id="condition"></span>
+              </div>
+            </div>
+            <div id="neighborhood" role="group" aria-label="Lagos views">
+              <button id="prev-view" aria-label="Previous Lagos view" title="Previous Lagos view ([)">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14.7 5.5-6.5 6.5 6.5 6.5" /></svg>
+              </button>
+              <button
+                id="choose-view"
+                aria-haspopup="dialog"
+                aria-controls="views"
+                title="Choose a Lagos view (V)"
+              >
+                <svg class="pin" aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.8" />
+                </svg>
+                <span>Ikoyi</span>
+                <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+              <button id="next-view" aria-label="Next Lagos view" title="Next Lagos view (])">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9.3 5.5 6.5 6.5-6.5 6.5" /></svg>
+              </button>
+            </div>
+            <div class="clock-panel">
+              <time id="clock">–</time>
+              <button id="now" aria-label="Show local time and current weather" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><path d="M20 4 4 10.2l7.3 2.5L13.8 20z" fill="currentColor" /></svg
+                ><span>Checking</span>
+              </button>
+            </div>
+            <a id="source" href="https://open-meteo.com/" target="_blank" rel="noreferrer" hidden
+              >Open-Meteo</a
+            >
+            <span id="mode-note" hidden>Simulated</span>
+            <canvas id="ruler" aria-hidden="true"></canvas>
+            <div id="toast" role="status"></div>
+            <canvas id="shade" aria-hidden="true"></canvas>
+          </div>
+          <canvas id="wood" aria-hidden="true"></canvas>
+          <canvas id="steam" aria-hidden="true"></canvas>
+          <button
+            class="object"
+            id="mug"
+            title="Fog the glass (F)"
+            aria-label="Fog the glass with steam"
+          ></button>
+          <button
+            class="object"
+            id="latch"
+            aria-label="Hide weather readings"
+            title="Hide weather readings (H)"
+            aria-pressed="false"
+          ></button>
+          <button class="object" id="books" title="Window guide" aria-label="Window guide"></button>
+        </div>
+        <div class="controls">
+          <button
+            type="button"
+            class="round"
+            id="audio"
+            aria-label="Sound"
+            aria-pressed="true"
+            title="Mute sound (S)"
+          >
+            <svg viewBox="0 0 24 24"></svg>
+          </button>
+          <nav aria-label="City" id="cities"></nav>
+          <button type="button" class="round" id="help" title="Window guide (?)" aria-label="Window guide">
+            <svg viewBox="0 0 24 24">
+              <path d="M6.9 8a5.15 5.15 0 1 1 8 4.3c-1.9 1.1-2.9 1.6-2.9 3.45" />
+              <path d="M12 20v.1" stroke-width="3" />
+            </svg>
+          </button>
+        </div>
+        <div class="hints">
+          <button id="time-step" title="Skip to the next time of day">
+            <svg viewBox="0 0 24 24"><path d="M2 12h20M7.5 6.5 2 12l5.5 5.5M16.5 6.5 22 12l-5.5 5.5" /></svg
+            ><span>Drag for time</span>
+          </button>
+          <button id="rain-step" title="Change the rain">
+            <svg viewBox="0 0 24 24"><path d="M12 2v19m-6.5-6.5L12 21l6.5-6.5" /></svg
+            ><span>Pull for rain</span>
+          </button>
+          <button id="fog-step" aria-pressed="false" title="Fog the glass and draw (F)">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 8h10a3.2 3.2 0 1 0-3.2-3.2M2 12h16a3.4 3.4 0 1 0-3.4-3.4M4 16h9a3 3 0 1 1-3 3"
+              /></svg
+            ><span>Fog glass</span>
+          </button>
+        </div>
+        <div class="sr-only" aria-live="polite" id="summary"></div>
+      </section>
+    </main>
+    <dialog id="views" aria-labelledby="views-title">
+      <button autofocus id="close-views" aria-label="Close Lagos views">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></svg>
+      </button>
+      <div class="kicker">Lagos, Nigeria</div>
+      <h1 id="views-title">Choose a view</h1>
+      <div id="gallery"></div>
+    </dialog>
+    <dialog id="report" aria-labelledby="report-title">
+      <button autofocus id="close-report" aria-label="Close weather details">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></svg>
+      </button>
+      <div class="kicker" id="report-location"></div>
+      <h1 id="report-title">Current weather</h1>
+      <p id="report-date"></p>
+      <dl id="measurements"></dl>
+      <div class="report-actions">
+        <button id="refresh">Refresh</button>
+        <button id="simulate">Play with weather</button>
+      </div>
+      <footer>
+        Local model estimate from
+        <a href="https://open-meteo.com/en/docs" target="_blank" rel="noreferrer">Open-Meteo</a>. Nearby areas
+        can share conditions. The scenery is animated.
+      </footer>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <button autofocus id="close" aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5" /></svg>
+      </button>
+      <div class="kicker">Window guide</div>
+      <h1 id="guide-title">The Weather Window</h1>
+      <p>
+        The window opens with local weather. Tap <strong>Live</strong> for details or drag to simulate a
+        different time or storm. Tap <strong>Go live</strong> to return. In Lagos, tap the place name to
+        switch views.
+      </p>
+      <dl>
+        <div>
+          <dt>Drag sideways</dt>
+          <dd>Move through the day</dd>
+          <dd><kbd>←</kbd> <kbd>→</kbd></dd>
+        </div>
+        <div>
+          <dt>Pull down or up</dt>
+          <dd>Bring rain or clear it</dd>
+          <dd><kbd>↓</kbd> <kbd>↑</kbd></dd>
+        </div>
+        <div>
+          <dt>Tap the mug</dt>
+          <dd>Fog the glass and draw</dd>
+          <dd><kbd>F</kbd></dd>
+        </div>
+        <div>
+          <dt>Turn the latch</dt>
+          <dd>Hide the readings</dd>
+          <dd><kbd>H</kbd></dd>
+        </div>
+        <div>
+          <dt>Choose a city</dt>
+          <dd>Return to its last scene</dd>
+          <dd><kbd>1</kbd>–<kbd>4</kbd></dd>
+        </div>
+        <div>
+          <dt>Explore Lagos</dt>
+          <dd>Pick a view or cycle</dd>
+          <dd><kbd>V</kbd> <kbd>[</kbd> <kbd>]</kbd></dd>
+        </div>
+      </dl>
+      <div class="settings">
+        <label
+          >Temperature<select id="units">
+            <option value="c">°C</option>
+            <option value="f">°F</option>
+          </select></label
+        >
+        <label
+          >Clock<select id="format">
+            <option value="12">12 h</option>
+            <option value="24">24 h</option>
+          </select></label
+        >
+      </div>
+      <label class="motion"><input type="checkbox" id="motion" /> Reduce motion and disable lightning</label>
+      <div class="guide-end">
+        <button id="reset">Reset scenes</button>
+        <a href="https://x.com/emmanueltaiwo" target="_blank" rel="noreferrer">@emmanueltaiwo</a>
+      </div>
+      <footer>
+        Live conditions from
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> under
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+        Temperatures are rounded. Nearby views can share a forecast. The scenes and weather effects are
+        artistic interpretations.
+        <a href="https://github.com/emmanueltaiwo/weather-window" target="_blank" rel="noreferrer"
+          >View source on GitHub</a
+        >.
+      </footer>
+    </dialog>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
